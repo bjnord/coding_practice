@@ -93,4 +93,9 @@ defmodule Push.Machine do
     |> Enum.map(&String.to_integer/1)
     |> Enum.reduce(0, fn button, acc -> acc + 2 ** (size - button - 1) end)
   end
+
+  def state_string(state, size) do
+    Integer.to_string(state, 2)
+    |> String.pad_leading(size, "0")
+  end
 end
