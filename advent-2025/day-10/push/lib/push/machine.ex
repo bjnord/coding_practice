@@ -5,12 +5,14 @@ defmodule Push.Machine do
 
   import NimbleParsec
 
-  defstruct size: 0, lights: 0b0, buttons: []
+  defstruct size: 0, lights: 0b0, button_indexes: [], buttons: [], joltages: %{}
 
   @type t :: %__MODULE__{
     size: integer(),
     lights: integer(),
-    buttons: [integer()],
+    button_indexes: [integer()],
+    buttons: [[integer()]],
+    joltages: %{integer() => integer()},
   }
 
   defparsec :lights,
@@ -40,18 +42,24 @@ defmodule Push.Machine do
 
   Examples
       iex> Push.Machine.from_spec("[#] (0) {1}")
-      %Push.Machine{size: 1, lights: 0b1, buttons: [0b1]}
+      %Push.Machine{size: 1, lights: 0b1, button_indexes: [[0]], buttons: [0b1], joltages: %{0 => 1}}
   """
   @spec from_spec(String.t()) :: __MODULE__.t()
   def from_spec(spec) do
     {:ok, tokens, _, _, _, _} = machine(spec)
-    {lights, buttons, _joltages} = from_spec_tokens(tokens)
-    {size, lights} = parse_lights(lights)
-    buttons = Enum.map(buttons, fn b -> parse_buttons(b, size) end)
+    {t_lights, t_buttons, t_joltages} = from_spec_tokens(tokens)
+    {size, lights} = parse_lights(t_lights)
+    {button_indexes, buttons} =
+      t_buttons
+      |> Enum.map(fn token -> parse_buttons(token, size) end)
+      |> Enum.unzip()
+    joltages = parse_joltages(t_joltages)
     %__MODULE__{
       size: size,
       lights: lights,
+      button_indexes: button_indexes,
       buttons: buttons,
+      joltages: joltages,
     }
   end
 
@@ -71,8 +79,8 @@ defmodule Push.Machine do
   Parse a lights string.
   """
   @spec parse_lights(String.t()) :: {integer(), integer()}
-  def parse_lights(lights) do
-    chars = String.to_charlist(lights)
+  def parse_lights(token) do
+    chars = String.to_charlist(token)
     size = Enum.count(chars)
     lights =
       chars
@@ -86,12 +94,31 @@ defmodule Push.Machine do
   @doc """
   Parse a buttons string.
   """
-  @spec parse_buttons(String.t(), integer()) :: integer()
-  def parse_buttons(buttons, size) do
-    buttons
+  @spec parse_buttons(String.t(), integer()) :: {[integer()], integer()}
+  def parse_buttons(token, size) do
+    button_indexes =
+      token
+      |> String.split(",")
+      |> Enum.map(&String.to_integer/1)
+    buttons =
+      button_indexes
+      |> Enum.reduce(0, fn button_index, acc ->
+        acc + 2 ** (size - button_index - 1)
+      end)
+    {button_indexes, buttons}
+  end
+
+  @doc """
+  Parse a joltages string.
+  """
+  @spec parse_joltages(String.t()) :: %{integer() => integer()}
+  def parse_joltages(token) do
+    token
     |> String.split(",")
     |> Enum.map(&String.to_integer/1)
-    |> Enum.reduce(0, fn button, acc -> acc + 2 ** (size - button - 1) end)
+    |> Enum.with_index()
+    |> Enum.map(fn {v, k} -> {k, v} end)
+    |> Enum.into(%{})
   end
 
   def state_string(state, size) do
