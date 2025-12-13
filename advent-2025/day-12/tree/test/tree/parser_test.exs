@@ -127,7 +127,10 @@ defmodule Tree.ParserTest do
               }
             },
             n_presents_placed: 0,
-            possible_placements: [],
+            possible_placements: %{
+              {0, 0} => true, {0, 1} => true,
+              {1, 0} => true, {1, 1} => true,
+            },
             remaining_n_presents: {0, 0, 0, 0, 2, 0}
           },
           # 12x5: 1 0 1 0 2 2
@@ -212,7 +215,17 @@ defmodule Tree.ParserTest do
               }
             },
             n_presents_placed: 0,
-            possible_placements: [],
+            possible_placements: %{
+              {0, 0} => true, {0, 1} => true, {0, 2} => true, {0, 3} => true,
+              {0, 4} => true, {0, 5} => true, {0, 6} => true, {0, 7} => true,
+              {0, 8} => true, {0, 9} => true,
+              {1, 0} => true, {1, 1} => true, {1, 2} => true, {1, 3} => true,
+              {1, 4} => true, {1, 5} => true, {1, 6} => true, {1, 7} => true,
+              {1, 8} => true, {1, 9} => true,
+              {2, 0} => true, {2, 1} => true, {2, 2} => true, {2, 3} => true,
+              {2, 4} => true, {2, 5} => true, {2, 6} => true, {2, 7} => true,
+              {2, 8} => true, {2, 9} => true
+            },
             remaining_n_presents: {1, 0, 1, 0, 2, 2}
           },
           # 12x5: 1 0 1 0 3 2
@@ -297,7 +310,17 @@ defmodule Tree.ParserTest do
               }
             },
             n_presents_placed: 0,
-            possible_placements: [],
+            possible_placements: %{
+              {0, 0} => true, {0, 1} => true, {0, 2} => true, {0, 3} => true,
+              {0, 4} => true, {0, 5} => true, {0, 6} => true, {0, 7} => true,
+              {0, 8} => true, {0, 9} => true,
+              {1, 0} => true, {1, 1} => true, {1, 2} => true, {1, 3} => true,
+              {1, 4} => true, {1, 5} => true, {1, 6} => true, {1, 7} => true,
+              {1, 8} => true, {1, 9} => true,
+              {2, 0} => true, {2, 1} => true, {2, 2} => true, {2, 3} => true,
+              {2, 4} => true, {2, 5} => true, {2, 6} => true, {2, 7} => true,
+              {2, 8} => true, {2, 9} => true
+            },
             remaining_n_presents: {1, 0, 1, 0, 3, 2}
           },
         ],
