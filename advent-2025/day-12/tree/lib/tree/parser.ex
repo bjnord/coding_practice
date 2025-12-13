@@ -3,9 +3,8 @@ defmodule Tree.Parser do
   Parsing for `Tree`.
   """
 
+  alias Tree.Present
   alias Tree.Region
-
-  @type present() :: integer()  # TODO
 
   @doc ~S"""
   Parse an input file.
@@ -19,10 +18,10 @@ defmodule Tree.Parser do
   ## Returns
 
   a tuple containing
-  - a list of presents
+  - a tuple of 6 presents
   - a list of regions
   """
-  @spec parse_input_file(String.t()) :: {[present()], [Region.t()]}
+  @spec parse_input_file(String.t()) :: {{Present.t(), Present.t(), Present.t(), Present.t(), Present.t(), Present.t()}, [Region.t()]}
   def parse_input_file(path) do
     path
     |> File.read!()
@@ -39,10 +38,10 @@ defmodule Tree.Parser do
   ## Returns
 
   a tuple containing
-  - a list of presents
+  - a tuple of 6 presents
   - a list of regions
   """
-  @spec parse_input_string(String.t()) :: {[present()], [Region.t()]}
+  @spec parse_input_string(String.t()) :: {{Present.t(), Present.t(), Present.t(), Present.t(), Present.t(), Present.t()}, [Region.t()]}
   def parse_input_string(input) do
     {presents, regions} =
       input
@@ -64,14 +63,13 @@ defmodule Tree.Parser do
 
   ## Returns
 
-  a list of presents
+  a tuple of 6 presents
   """
-  @spec parse_presents([String.t()]) :: [present()]
+  @spec parse_presents([String.t()]) :: {Present.t(), Present.t(), Present.t(), Present.t(), Present.t(), Present.t()}
   def parse_presents(sections) do
-    # TODO
     sections
-    |> Enum.with_index()
-    |> Enum.map(fn {_s, i} -> i end)
+    |> Enum.map(&Present.from_input_string/1)
+    |> List.to_tuple()
   end
 
   @doc ~S"""
