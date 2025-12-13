@@ -3,6 +3,7 @@ defmodule Tree.ParserTest do
   doctest Tree.Parser, import: true
 
   import Tree.Parser
+  alias Tree.Region
 
   describe "puzzle example" do
     setup do
@@ -52,9 +53,24 @@ defmodule Tree.ParserTest do
             5,
           ],
           [
-            {4, 4, [0, 0, 0, 0, 2, 0]},
-            {5, 12, [1, 0, 1, 0, 2, 2]},
-            {5, 12, [1, 0, 1, 0, 3, 2]},
+            %Region{
+              grid: %Decor.Grid{size: %{x: 4, y: 4}},
+              n_presents_placed: 0,
+              possible_placements: [],
+              remaining_n_presents: {0, 0, 0, 0, 2, 0}
+            },
+            %Region{
+              grid: %Decor.Grid{size: %{x: 12, y: 5}},
+              n_presents_placed: 0,
+              possible_placements: [],
+              remaining_n_presents: {1, 0, 1, 0, 2, 2}
+            },
+            %Region{
+              grid: %Decor.Grid{size: %{x: 12, y: 5}},
+              n_presents_placed: 0,
+              possible_placements: [],
+              remaining_n_presents: {1, 0, 1, 0, 3, 2}
+            },
           ],
         },
       ]

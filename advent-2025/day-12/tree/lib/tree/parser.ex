@@ -3,8 +3,9 @@ defmodule Tree.Parser do
   Parsing for `Tree`.
   """
 
+  alias Tree.Region
+
   @type present() :: integer()  # TODO
-  @type region() :: {pos_integer(), pos_integer(), [integer()]}  # TODO will become Region.t()
 
   @doc ~S"""
   Parse an input file.
@@ -21,7 +22,7 @@ defmodule Tree.Parser do
   - a list of presents
   - a list of regions
   """
-  @spec parse_input_file(String.t()) :: {[present()], [region()]}
+  @spec parse_input_file(String.t()) :: {[present()], [Region.t()]}
   def parse_input_file(path) do
     path
     |> File.read!()
@@ -41,7 +42,7 @@ defmodule Tree.Parser do
   - a list of presents
   - a list of regions
   """
-  @spec parse_input_string(String.t()) :: {[present()], [region()]}
+  @spec parse_input_string(String.t()) :: {[present()], [Region.t()]}
   def parse_input_string(input) do
     {presents, regions} =
       input
@@ -84,21 +85,11 @@ defmodule Tree.Parser do
 
   a list of regions
   """
-  @spec parse_regions(String.t()) :: [Tree.region()]
+  @spec parse_regions(String.t()) :: [Region.t()]
   def parse_regions(section) do
     section
     |> String.trim_trailing()
     |> String.split("\n", trim: true)
-    |> Enum.map(&parse_region/1)
-  end
-
-  defp parse_region(s) do
-    [dim | counts] = String.split(s, " ")
-    [x, y] = String.split(dim, ~r{\D}, trim: true)
-    {
-      String.to_integer(y),
-      String.to_integer(x),
-      Enum.map(counts, &String.to_integer/1),
-    }
+    |> Enum.map(&Region.from_input_string/1)
   end
 end

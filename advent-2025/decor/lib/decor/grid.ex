@@ -10,6 +10,7 @@ defmodule Decor.Grid do
     squares: %{{integer(), integer()} => any()},
     meta: %{atom() => any()},
   }
+  @type position() :: {integer(), integer()}
 
   alias Decor.Grid
 
@@ -49,6 +50,7 @@ defmodule Decor.Grid do
   end
   defp dimensions(_square_list, size), do: size
 
+  @spec in_bounds?(__MODULE__.t(), position()) :: boolean()
   def in_bounds?(grid, {y, x}) do
     !out_of_bounds?(y, grid.size.y) && !out_of_bounds?(x, grid.size.x)
   end
