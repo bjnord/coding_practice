@@ -17,11 +17,9 @@ defmodule Tree.Parser do
 
   ## Returns
 
-  a tuple containing
-  - a tuple of 6 presents
-  - a list of regions
+  a list of regions
   """
-  @spec parse_input_file(String.t()) :: {{Present.t(), Present.t(), Present.t(), Present.t(), Present.t(), Present.t()}, [Region.t()]}
+  @spec parse_input_file(String.t()) :: [Region.t()]
   def parse_input_file(path) do
     path
     |> File.read!()
@@ -37,21 +35,17 @@ defmodule Tree.Parser do
 
   ## Returns
 
-  a tuple containing
-  - a tuple of 6 presents
-  - a list of regions
+  a list of regions
   """
-  @spec parse_input_string(String.t()) :: {{Present.t(), Present.t(), Present.t(), Present.t(), Present.t(), Present.t()}, [Region.t()]}
+  @spec parse_input_string(String.t()) :: [Region.t()]
   def parse_input_string(input) do
-    {presents, regions} =
+    {presents_input, regions_input} =
       input
       |> String.trim_trailing()
       |> String.split("\n\n", trim: true)
       |> Enum.split(6)
-    {
-      parse_presents(presents),
-      parse_regions(List.first(regions)),
-    }
+    presents = parse_presents(presents_input)
+    parse_regions(List.first(regions_input), presents)
   end
 
   @doc ~S"""
@@ -83,11 +77,11 @@ defmodule Tree.Parser do
 
   a list of regions
   """
-  @spec parse_regions(String.t()) :: [Region.t()]
-  def parse_regions(section) do
+  @spec parse_regions(String.t(), {Present.t(), Present.t(), Present.t(), Present.t(), Present.t(), Present.t()}) :: [Region.t()]
+  def parse_regions(section, presents) do
     section
     |> String.trim_trailing()
     |> String.split("\n", trim: true)
-    |> Enum.map(&Region.from_input_string/1)
+    |> Enum.map(fn input -> Region.from_input_string(input, presents) end)
   end
 end
