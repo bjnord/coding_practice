@@ -10,9 +10,13 @@ defmodule Tree.RegionTest do
         regions: [
           %Region{
             grid: %Decor.Grid{size: %{x: 5, y: 5}},
+            remaining_n_presents: {0, 0, 0, 0, 0, 0},
+            possible_placements: %{{2, 2} => true},
           },
           %Region{
             grid: %Decor.Grid{size: %{x: 8, y: 6}},
+            remaining_n_presents: {0, 0, 0, 0, 1, 0},
+            possible_placements: %{},
           },
         ],
         exp_possible_placements: [
@@ -32,15 +36,37 @@ defmodule Tree.RegionTest do
             {3, 3} => true, {3, 4} => true, {3, 5} => true,
           }
         ],
+        exp_solved: [
+          true,
+          false,
+        ],
+        exp_unsolvable: [
+          false,
+          true,
+        ],
       ]
     end
 
-    test "region grids gets expected possible present placements", fixture do
+    test "region grids get expected possible present placements", fixture do
       act_possible_placements =
         fixture.regions
         |> Enum.map(fn region -> region.grid end)
         |> Enum.map(&Region.possible_placements/1)
       assert act_possible_placements == fixture.exp_possible_placements
+    end
+
+    test "regions get expected solvable indicators", fixture do
+      act_solved =
+        fixture.regions
+        |> Enum.map(&Region.solved?/1)
+      assert act_solved == fixture.exp_solved
+    end
+
+    test "regions get expected unsolvable indicators", fixture do
+      act_unsolvable =
+        fixture.regions
+        |> Enum.map(&Region.unsolvable?/1)
+      assert act_unsolvable == fixture.exp_unsolvable
     end
   end
 end
