@@ -104,6 +104,24 @@ defmodule Decor.Grid do
     end)
   end
 
+  def to_string(grid) do
+    0..(grid.size.y - 1)
+    |> Enum.map(&(line_to_string(grid, &1)))
+    |> Enum.join("\n")
+    |> then(fn s -> "#{s}\n" end)
+  end
+
+  defp line_to_string(grid, y) do
+    0..(grid.size.x - 1)
+    |> Enum.map(&(pos_to_char(grid, {y, &1})))
+    |> List.to_string()
+  end
+
+  defp pos_to_char(grid, pos) do
+    Grid.get(grid, pos)
+    |> then(&(if &1, do: &1, else: ?.))
+  end
+
   # `Map`-like functions
   def keys(grid), do: Map.keys(grid.squares)
   def values(grid), do: Map.values(grid.squares)
