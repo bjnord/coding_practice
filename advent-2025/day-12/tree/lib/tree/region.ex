@@ -11,7 +11,7 @@ defmodule Tree.Region do
     remaining_n_presents: {0, 0, 0, 0, 0, 0},
     n_presents_placed: 0,
     next_char: ?A,
-    possible_placements: %{}
+    possible_placements: []
 
   @type t :: %__MODULE__{
     grid: Grid.t(),
@@ -19,7 +19,7 @@ defmodule Tree.Region do
     remaining_n_presents: {integer(), integer(), integer(), integer(), integer(), integer()},
     n_presents_placed: non_neg_integer(),
     next_char: integer(),
-    possible_placements: %{Grid.position() => boolean()},
+    possible_placements: [Grid.position()],
   }
 
   @doc """
@@ -54,12 +54,11 @@ defmodule Tree.Region do
   @doc """
   Produce list of possible present placements for a region grid.
   """
-  @spec possible_placements(Grid.t()) :: %{Grid.position() => boolean()}
+  @spec possible_placements(Grid.t()) :: [Grid.position()]
   def possible_placements(grid) do
     for y <- 0..(grid.size.y - 3),
       x <- 0..(grid.size.x - 3),
-      do: {{y, x}, true},
-      into: %{}
+      do: {y, x}
   end
 
   @doc """
@@ -75,7 +74,7 @@ defmodule Tree.Region do
   Is it impossible to fit all presents in the tree region?
   """
   @spec unsolvable?(__MODULE__.t()) :: boolean()
-  def unsolvable?(region) when map_size(region.possible_placements) == 0, do: true
+  def unsolvable?(region) when region.possible_placements == [], do: true
   def unsolvable?(_region), do: false
 
   @doc """
@@ -140,10 +139,7 @@ defmodule Tree.Region do
   defp update_possible_placements(region, pos) do
     possible_placements =
       region.possible_placements
-      |> Map.keys()
       |> Enum.filter(&(viable_placement?(region, pos, &1)))
-      |> Enum.map(&({&1, true}))
-      |> Enum.into(%{})
     %{region | possible_placements: possible_placements}
   end
 

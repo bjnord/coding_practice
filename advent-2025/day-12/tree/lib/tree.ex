@@ -66,8 +66,7 @@ defmodule Tree do
   end
 
   defp touching_placements(region) do
-    region.possible_placements  # TODO should parser store this as a list?
-    |> Map.keys()
+    region.possible_placements
     |> Enum.filter(fn placement ->
       Region.placement_touches_present?(region, placement)
     end)
