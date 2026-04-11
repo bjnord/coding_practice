@@ -4,6 +4,7 @@ pub mod bcd;
 pub mod euler;
 pub mod math;
 pub mod factorizer;
+pub mod palindrome;
 pub mod primes;
 pub mod problem0001;
 pub mod problem0002;
