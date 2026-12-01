@@ -24,6 +24,10 @@ The `ecodes-2024` directory holds my Elixir solutions to the [2024 Everybody Cod
 
 The `synacor` directory holds my Ruby solution to the [Synacor Challenge](https://challenge.synacor.com/).
 
+The `advent-2025` directory holds my Elixir solutions to the [2025 Advent of Code](https://adventofcode.com/2025/) challenge.
+
+The `advent-2026` directory holds my Elixir solutions to the [2026 Advent of Code](https://adventofcode.com/2026/) challenge.
+
 ## Exercises
 
 The `euler-rust` directory holds my Rust solutions to the [Project Euler](https://projecteuler.net/) problems.
