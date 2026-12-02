@@ -28,6 +28,31 @@ defmodule Inventory do
     |> Enum.map(fn {k, _v} -> k end)
   end
 
+  @doc """
+  Find the three least common container IDs in the provided list.
+
+  ## Parameters
+
+  - `ids`: the list of container IDs
+
+  ## Returns
+
+  the three least common container IDs (in undefined order)
+
+  ## Example
+
+      iex> Inventory.bottom_3(["1", "1", "5", "1", "4", "2", "2", "3", "3", "2", "1", "5"]) |> Enum.sort()
+      ["3", "4", "5"]
+  """
+  @spec bottom_3([String.t()]) :: [String.t()]
+  def bottom_3(ids) do
+    ids
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_k, v} -> v end)
+    |> Enum.take(3)
+    |> Enum.map(fn {k, _v} -> k end)
+  end
+
   import Inventory.Parser
   import Train.CLI
 
@@ -60,7 +85,9 @@ defmodule Inventory do
   """
   def part2(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> bottom_3()
+    |> Enum.map(&String.to_integer/1)
+    |> Enum.product()
     |> IO.inspect(label: "Part 2 answer is")
   end
 end

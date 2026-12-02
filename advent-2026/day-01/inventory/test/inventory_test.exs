@@ -13,6 +13,9 @@ defmodule InventoryTest do
         exp_top_3_ids: [
           "76", "57", "43",
         ],
+        exp_bottom_3_ids: [
+          "78", "55", "45",
+        ],
       ]
     end
 
@@ -21,6 +24,13 @@ defmodule InventoryTest do
                       |> Inventory.top_3()
                       |> Enum.sort(:desc)
       assert act_top_3_ids == fixture.exp_top_3_ids
+    end
+
+    test "finds expected bottom-3 container ID numbers", fixture do
+      act_bottom_3_ids = fixture.container_ids
+                         |> Inventory.bottom_3()
+                         |> Enum.sort(:desc)
+      assert act_bottom_3_ids == fixture.exp_bottom_3_ids
     end
   end
 end
