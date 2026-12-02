@@ -35,7 +35,7 @@ defmodule Robot do
   Find the distance between two waypoint indexes.
 
   The six waypoints are in a circle, so this function essentially performs
-  modulo-6 addition.
+  modulo-6 subtraction.
 
   ## Parameters
 
@@ -63,6 +63,27 @@ defmodule Robot do
       a > b  -> (b + 6) - a
     end
   end
+
+  @doc """
+  Sort the program to yield the longest travel distance.
+
+  There's a trick here. \[TBP]
+
+  ## Parameters
+
+  - `program`: the list of waypoints (tuples)
+
+  ## Returns
+
+  the list of waypoints, sorted for longest travel distance
+  """
+  @spec sort_program([{integer(), integer()}]) :: [{integer(), integer()}]
+  def sort_program(program) do
+    Enum.sort_by(program, &(waypoint_mag(&1)), :desc)
+  end
+
+  defp waypoint_mag({_, 0}), do: 6
+  defp waypoint_mag({_, i}), do: i
 
   import Robot.Parser
   import Train.CLI
@@ -94,7 +115,8 @@ defmodule Robot do
   """
   def part2(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> sort_program()
+    |> program_distance()
     |> IO.inspect(label: "Part 2 answer is")
   end
 end
