@@ -5,7 +5,21 @@ defmodule Inventory do
 
   @doc """
   Find the three most common container IDs in the provided list.
+
+  ## Parameters
+
+  - `ids`: the list of container IDs
+
+  ## Returns
+
+  the three most common container IDs (in undefined order)
+
+  ## Example
+
+      iex> Inventory.top_3(["6", "1", "5", "1", "4", "2", "2", "3", "3", "2", "1", "1"]) |> Enum.sort()
+      ["1", "2", "3"]
   """
+  @spec top_3([String.t()]) :: [String.t()]
   def top_3(ids) do
     ids
     |> Enum.frequencies()
