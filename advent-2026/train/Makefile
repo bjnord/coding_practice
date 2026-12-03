@@ -1,6 +1,7 @@
 FILES = mix.exs test/test_helper.exs \
 	config/config.exs config/dev.exs \
 	lib/train.ex test/train_test.exs \
+	lib/train/grid.ex test/train/grid_test.exs \
 	lib/train/cli.ex test/train/cli_test.exs
 
 .PHONY: test check doc console clean
