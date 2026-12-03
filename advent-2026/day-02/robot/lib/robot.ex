@@ -3,6 +3,9 @@ defmodule Robot do
   Documentation for `Robot`.
   """
 
+  import Robot.Parser
+  import Train.CLI
+
   @doc """
   Find the distance the robot travels for the given program.
 
@@ -67,7 +70,9 @@ defmodule Robot do
   @doc """
   Sort the program to yield the longest travel distance.
 
-  There's a trick here. \[TBP]
+  Our approach is to reverse-sort the list of waypoints, but starting
+  with red (index 0). This way, each color transition will go the maximum
+  distance it can; all the others go the whole way around.
 
   ## Parameters
 
@@ -84,9 +89,6 @@ defmodule Robot do
 
   defp waypoint_mag({_, 0}), do: 6
   defp waypoint_mag({_, i}), do: i
-
-  import Robot.Parser
-  import Train.CLI
 
   @doc """
   Parse arguments and call puzzle part methods.
