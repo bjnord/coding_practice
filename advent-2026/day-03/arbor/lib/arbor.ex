@@ -4,6 +4,7 @@ defmodule Arbor do
   """
 
   import Arbor.Parser
+  import Arbor.Forest
   import Train.CLI
 
   @doc """
@@ -24,7 +25,7 @@ defmodule Arbor do
   """
   def part1(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> n_squares()
     |> IO.inspect(label: "Part 1 answer is")
   end
 

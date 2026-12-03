@@ -13,6 +13,9 @@ defmodule Arbor.Forest do
   This number is defined as "the number of times that four trees occur
   exactly at the four corners of a grid-aligned square".
 
+  The current implementation runs in O(n^3) time, but it prunes away
+  quite a few of the grid squares so in practice it's a lot quicker.
+
   ## Parameters
 
   - `grid`: the forest `Grid`
@@ -23,6 +26,38 @@ defmodule Arbor.Forest do
   """
   @spec n_squares(Grid.t()) :: integer()
   def n_squares(grid) do
-    grid.size.x  # FIXME
+    # (`Grid` is sparsely populated; each key is guaranteed to have
+    # a tree:)
+    n_squares_for_trees(grid, Grid.keys(grid))
+  end
+
+  defp n_squares_for_trees(grid, trees) do
+    for pos <- trees,
+      delta <- 1..max_delta(grid, pos) do
+        has_square_at?(grid, pos, delta)
+      end
+      |> Enum.count(&(&1))
+  end
+
+  # Find how big a square will fit, given the grid dimensions and current
+  # position.
+  defp max_delta(grid, {y, x}) do
+    # (this would be inefficient for narrow rectangles, but all our puzzle
+    # grids are square:)
+    max_dim = max(grid.size.y, grid.size.x)
+    max(max_dim - max(y, x) - 1, 1)
+  end
+
+  defp has_square_at?(grid, {y, x}, delta) do
+    cond do
+      Grid.get(grid, {y, x + delta}) != ?# ->
+        false
+      Grid.get(grid, {y + delta, x}) != ?# ->
+        false
+      Grid.get(grid, {y + delta, x + delta}) != ?# ->
+        false
+      true ->
+        true
+    end
   end
 end
