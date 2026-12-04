@@ -41,16 +41,19 @@ defmodule Shipping.Barcode do
   defp instruction_worker({len, n_colors, barcode}, mod) do
     inst_map =
       0..(len-1)
-      |> Enum.reduce(%{}, fn i, inst_acc ->
+      |> Enum.reduce_while(%{}, fn i, inst_acc ->
         c = Map.get(barcode, i)
         j = rem(i, mod)
         cond do
-          !c -> inst_acc
-          conflicts?(inst_acc, j, c) -> %{-1 => ?X}
-          true -> Map.put(inst_acc, j, c)
+          !c ->
+            {:cont, inst_acc}
+          conflicts?(inst_acc, j, c) ->
+            {:halt, nil}
+          true ->
+            {:cont, Map.put(inst_acc, j, c)}
         end
       end)
-    if !Map.has_key?(inst_map, -1) do
+    if inst_map do
       charlist_of(inst_map, mod)
     else
       # (tail-call recursion:)
