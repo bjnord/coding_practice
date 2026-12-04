@@ -26,7 +26,7 @@ defmodule Shipping do
   def part1(input_path) do
     parse_input_file(input_path)
     |> Enum.map(&Barcode.instruction/1)
-    |> Enum.map(&(elem(&1, 0)))
+    |> Enum.map(&(length(&1)))
     |> Enum.sum()
     |> IO.inspect(label: "Part 1 answer is")
   end

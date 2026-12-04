@@ -15,21 +15,19 @@ defmodule Shipping.Barcode do
 
   ## Returns
 
-  the printer instruction: a tuple containing:
-  - pattern length
-  - color pattern (charlist)
+  the printer instruction (color pattern charlist)
   """
   # TODO import the type for the param; make a type for the return
-  @spec instruction(Shipping.Parser.barcode_descriptor()) :: {integer(), [integer()]}
+  @spec instruction(Shipping.Parser.barcode_descriptor()) :: [integer()]
   def instruction({len, n_colors, barcode}) do
     instruction_worker({len, n_colors, barcode}, n_colors)
   end
 
-  defp instruction_worker({_len, 0, _barcode}, 0), do: {1, ~c"r"}
+  defp instruction_worker({_len, 0, _barcode}, 0), do: ~c"r"
 
   defp instruction_worker({_len, 1, barcode}, 1) do
     {_n, c} = Enum.at(barcode, 0)
-    {1, [c]}
+    [c]
   end
 
   # (should not happen:)
@@ -53,7 +51,7 @@ defmodule Shipping.Barcode do
         end
       end)
     if !Map.has_key?(inst_map, -1) do
-      {mod, charlist_of(inst_map, mod)}
+      charlist_of(inst_map, mod)
     else
       # (tail-call recursion:)
       instruction_worker({len, n_colors, barcode}, mod + 1)

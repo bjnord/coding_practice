@@ -17,12 +17,12 @@ defmodule Shipping.BarcodeTest do
         ???
         """,
         exp_instructions: [
-          {3, ~c"rgb"},
-          {2, ~c"vr"},
-          {5, ~c"oryvr"},
-          {4, ~c"rvbg"},
-          {1, ~c"b"},
-          {1, ~c"r"},
+          ~c"rgb",
+          ~c"vr",
+          ~c"oryvr",
+          ~c"rvbg",
+          ~c"b",
+          ~c"r",
         ],
       ]
     end
