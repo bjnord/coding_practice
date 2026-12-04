@@ -4,7 +4,7 @@ defmodule Shipping.ParserTest do
 
   import Shipping.Parser
 
-  describe "puzzle example" do
+  describe "puzzle examples" do
     setup do
       [
         input: """

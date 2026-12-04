@@ -2,6 +2,7 @@ BIN = ./shipping
 FILES = mix.exs test/test_helper.exs \
 	config/config.exs config/dev.exs \
 	lib/shipping.ex test/shipping_test.exs \
+	lib/shipping/barcode.ex test/shipping/barcode_test.exs \
 	lib/shipping/parser.ex test/shipping/parser_test.exs
 VERBOSE = 0
 

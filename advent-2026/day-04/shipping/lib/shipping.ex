@@ -3,6 +3,7 @@ defmodule Shipping do
   Documentation for `Shipping`.
   """
 
+  alias Shipping.Barcode
   import Shipping.Parser
   import Train.CLI
 
@@ -24,7 +25,9 @@ defmodule Shipping do
   """
   def part1(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> Enum.map(&Barcode.instruction/1)
+    |> Enum.map(&(elem(&1, 0)))
+    |> Enum.sum()
     |> IO.inspect(label: "Part 1 answer is")
   end
 
