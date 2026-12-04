@@ -35,8 +35,13 @@ defmodule Shipping do
   Process input file and display part 2 solution.
   """
   def part2(input_path) do
-    parse_input_file(input_path)
-    nil  # TODO
+    input_path
+    |> File.read!()
+    |> String.replace("\n", "")
+    |> parse_input_string()
+    |> Enum.map(&Barcode.instruction/1)
+    |> Enum.map(&(length(&1)))
+    |> Enum.sum()
     |> IO.inspect(label: "Part 2 answer is")
   end
 end
