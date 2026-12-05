@@ -4,6 +4,7 @@ defmodule Fancy.Parser do
   """
 
   alias Fancy.Microwave
+  import NimbleParsec
 
   @doc ~S"""
   Parse an input file.
@@ -51,25 +52,60 @@ defmodule Fancy.Parser do
     |> Enum.map(&parse_instruction/1)
   end
 
-  # FIXME this would be cleaner using NimbleParsec
+  defparsec :op_app,
+    ignore(string("["))
+    |> integer(min: 1)
+    |> ignore(string("]"))
+
+  defparsec :op_mult,
+    ignore(string("["))
+    |> string("*")
+    |> integer(min: 1)
+    |> ignore(string("]"))
+
+  defparsec :op_div,
+    ignore(string("["))
+    |> string("/")
+    |> integer(min: 1)
+    |> ignore(string("]"))
+
+  defparsec :op_repl,
+    ignore(string("["))
+    |> integer(min: 1)
+    |> string("->")
+    |> integer(min: 1)
+    |> ignore(string("]"))
+
+  defparsec :op_oct,
+    ignore(string("["))
+    |> string("oct")
+    |> ignore(string("]"))
+
+  defparsec :op_bksp,
+    ignore(string("["))
+    |> string("bksp")
+    |> ignore(string("]"))
+
+  defparsec :inst_types,
+    choice([
+      parsec(:op_app),
+      parsec(:op_mult),
+      parsec(:op_div),
+      parsec(:op_repl),
+      parsec(:op_oct),
+      parsec(:op_bksp),
+    ])
+
   @spec parse_instruction(String.t()) :: Microwave.instruction()
-  defp parse_instruction("[oct]"), do: {:oct, nil, nil}
-  defp parse_instruction("[bksp]"), do: {:bksp, nil, nil}
-  defp parse_instruction(s) do
-    cond do
-      String.slice(s, 0, 2) == "[*" ->
-        op = String.to_integer(String.slice(s, 2, 1))
-        {:mult, op, nil}
-      String.slice(s, 0, 2) == "[/" ->
-        op = String.to_integer(String.slice(s, 2, 1))
-        {:div, op, nil}
-      String.slice(s, 2, 2) == "->" ->
-        op1 = String.to_integer(String.slice(s, 1, 1))
-        op2 = String.to_integer(String.slice(s, 4, 1))
-        {:repl, op1, op2}
-      true ->
-        op = String.to_integer(String.slice(s, 1, 1))
-        {:app, op, nil}
-    end
+  defp parse_instruction(inst) do
+    {:ok, tokens, _, _, _, _} = inst_types(inst)
+    decode(tokens)
   end
+
+  defp decode(["oct"]), do: {:oct, nil, nil}
+  defp decode(["bksp"]), do: {:bksp, nil, nil}
+  defp decode([value]), do: {:app, value, nil}
+  defp decode(["*", value]), do: {:mult, value, nil}
+  defp decode(["/", value]), do: {:div, value, nil}
+  defp decode([value, "->", value2]), do: {:repl, value, value2}
 end

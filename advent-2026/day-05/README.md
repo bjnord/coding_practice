@@ -130,6 +130,8 @@ presses?**
 
 ### Part Two Design
 
+> **Spoilers ahead!**
+
 As I was implementing part 1, my mind was already mulling over the likely twist for part 2 (a much higher button-press limit, which is essentially what happened). So I started thinking about how to prevent combinatorial explosion: Work backwards? No, division can't be reversed. Cache seen values and detect cycles? Probably.
 
 I should have just waited to see what part 2 was. Given the 4-digit display limitation, this ends up being only O(n^2) on 10,000 numbers; pretty easy as brute-forcing goes. With caching it runs very fast. Elixir and recursion made the coding easy and elegant. And as a bonus, part 1 still works with the 4-digit display limitation implemented; no need for separate code for the two parts.
