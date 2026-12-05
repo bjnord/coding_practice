@@ -12,9 +12,12 @@ defmodule Fancy.MicrowaveTest do
           {0, {:app, 3, nil}, 3},
           {3, {:app, 3, nil}, 33},
           {33, {:app, 6, nil}, 336},
+          {336, {:app, 9, nil}, 3369},
+          {3369, {:app, 9, nil}, 3369},
           #
           {0, {:mult, 11, nil}, 0},
           {123, {:mult, 11, nil}, 1353},
+          {1353, {:mult, 11, nil}, 1353},
           #
           {118, {:div, 7, nil}, 16},
           {16, {:div, 7, nil}, 2},
@@ -27,6 +30,8 @@ defmodule Fancy.MicrowaveTest do
           #
           {123, {:oct, nil, nil}, 173},
           {173, {:oct, nil, nil}, 255},
+          {4095, {:oct, nil, nil}, 7777},
+          {4096, {:oct, nil, nil}, 4096},
           #
           {26, {:bksp, nil, nil}, 2},
           {2, {:bksp, nil, nil}, 0},

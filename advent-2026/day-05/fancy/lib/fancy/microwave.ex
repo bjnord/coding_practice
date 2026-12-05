@@ -27,8 +27,11 @@ defmodule Fancy.Microwave do
       11
   """
   @spec execute(integer(), instruction()) :: integer()
+  def execute(acc, {:app, _n, _}) when acc > 999, do: acc
   def execute(acc, {:app, n, _}), do: acc * 10 + n
-  def execute(acc, {:mult, n, _}), do: acc * n
+  def execute(acc, {:mult, n, _}) do
+    if (acc * n) > 9999, do: acc, else: acc * n
+  end
   def execute(acc, {:div, n, _}), do: div(acc, n)
   def execute(acc, {:repl, d1, d2}) do
     Integer.to_charlist(acc)
@@ -37,6 +40,7 @@ defmodule Fancy.Microwave do
     end)
     |> List.to_integer()
   end
+  def execute(acc, {:oct, _, _}) when acc > 0o7777, do: acc
   def execute(acc, {:oct, _, _}) do
     Integer.to_string(acc, 8)
     |> String.to_integer()
