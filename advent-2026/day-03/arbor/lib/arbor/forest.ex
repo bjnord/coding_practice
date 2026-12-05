@@ -95,12 +95,16 @@ defmodule Arbor.Forest do
       |> Enum.count(&(&1))
   end
 
-  # OPTIMIZE exclude dy/dx that are out of bounds given y/x
-  defp rot_offsets(_grid, {_y, _x}, delta) do
+  defp rot_offsets(grid, {y, x}, delta) do
     for dy <- 1..delta,
       dx = (delta - dy) do
-        {dx, dy}
+        if Grid.in_bounds?(grid, {y + dy, x + dx}) do
+          {dy, dx}
+        else
+          nil
+        end
       end
+      |> Enum.reject(&(&1 == nil))
   end
 
   defp has_rot_square_at?(grid, {y, x}, {dy, dx}) do

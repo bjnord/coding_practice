@@ -2,6 +2,7 @@ BIN = ./arbor
 FILES = mix.exs test/test_helper.exs \
 	config/config.exs config/dev.exs \
 	lib/arbor.ex test/arbor_test.exs \
+	lib/arbor/forest.ex test/arbor/forest_test.exs \
 	lib/arbor/parser.ex test/arbor/parser_test.exs
 VERBOSE = 0
 
