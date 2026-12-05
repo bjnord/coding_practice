@@ -62,6 +62,7 @@ defmodule Fancy.MicrowaveTest do
           891,  # [9][9][*9]
           999,  # [9][9][9]
         ],
+        exp_p2_reachable_sum: 35332647,
       ]
     end
 
@@ -78,6 +79,14 @@ defmodule Fancy.MicrowaveTest do
                        |> Parser.parse_input_string()
                        |> reachables(3)
       assert act_reachables == fixture.exp_reachables
+    end
+
+    test "find reachable values with unlimited button presses", fixture do
+      act_reachables = fixture.input
+                       |> Parser.parse_input_string()
+                       |> reachables()
+                       |> Enum.sum()
+      assert act_reachables == fixture.exp_p2_reachable_sum
     end
   end
 end

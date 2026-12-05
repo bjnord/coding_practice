@@ -49,7 +49,7 @@ defmodule Fancy.Microwave do
 
   @doc ~S"""
   Find reachable values for the given set of instructions (buttons)
-  with a limited number of button presses.
+  with **a limited number** of button presses.
 
   ## Parameters
 
@@ -98,5 +98,43 @@ defmodule Fancy.Microwave do
           [inst | acc_el]
         end
     end)
+  end
+
+  @doc ~S"""
+  Find reachable values for the given set of instructions (buttons)
+  with **an unlimited number** of button presses.
+
+  ## Parameters
+
+  - `instructions`: the instructions (possible button presses)
+
+  ## Returns
+
+  all values reachable using any number of button presses
+  """
+  @spec reachables([instruction()]) :: [integer()]
+  def reachables(instructions) do
+    seen = MapSet.new([0])
+    do_reachable(instructions, [0], seen)
+    |> MapSet.to_list()
+  end
+
+  defp do_reachable(_instructions, [], seen), do: seen
+  defp do_reachable(instructions, values, seen) do
+    new_values =
+      values
+      |> Enum.map(fn v -> button_results(instructions, v) end)
+      |> Enum.concat()
+      |> Enum.uniq()
+      |> Enum.reject(fn v -> MapSet.member?(seen, v) end)
+    new_seen =
+      new_values
+      |> Enum.reduce(seen, fn v, acc -> MapSet.put(acc, v) end)
+    do_reachable(instructions, new_values, new_seen)  # tail recursion
+  end
+
+  defp button_results(instructions, value) do
+    instructions
+    |> Enum.map(fn inst -> execute(value, inst) end)
   end
 end

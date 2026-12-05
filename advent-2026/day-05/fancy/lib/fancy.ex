@@ -35,7 +35,8 @@ defmodule Fancy do
   """
   def part2(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> Microwave.reachables()
+    |> Enum.sum()
     |> IO.inspect(label: "Part 2 answer is")
   end
 end
