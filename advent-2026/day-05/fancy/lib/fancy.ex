@@ -3,6 +3,7 @@ defmodule Fancy do
   Documentation for `Fancy`.
   """
 
+  alias Fancy.Microwave
   import Fancy.Parser
   import Train.CLI
 
@@ -24,7 +25,8 @@ defmodule Fancy do
   """
   def part1(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> Microwave.reachables(3)
+    |> Enum.sum()
     |> IO.inspect(label: "Part 1 answer is")
   end
 

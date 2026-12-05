@@ -3,6 +3,7 @@ defmodule Fancy.MicrowaveTest do
   doctest Fancy.Microwave, import: true
 
   import Fancy.Microwave
+  alias Fancy.Parser
 
   describe "puzzle examples" do
     setup do
@@ -31,6 +32,31 @@ defmodule Fancy.MicrowaveTest do
           {2, {:bksp, nil, nil}, 0},
           {0, {:bksp, nil, nil}, 0},
         ],
+        input: "[9] [*9] [/2] [1->9] [oct] [bksp]",
+        exp_reachables: [
+          0,    # (no buttons pushed)
+          1,    # [9][oct][bksp]
+          2,    # [9][/2][/2]
+          4,    # [9][/2]
+          5,    # [9][oct][/2]
+          8,    # [9][*9][bksp]
+          9,    # [9]
+          11,   # [9][oct]
+          13,   # [9][oct][oct]
+          36,   # [9][/2][*9]
+          40,   # [9][*9][/2]
+          49,   # [9][9][/2]
+          81,   # [9][*9]
+          89,   # [9][*9][1->9]
+          99,   # [9][9]
+          119,  # [9][oct][9]
+          121,  # [9][*9][oct]
+          143,  # [9][9][oct]
+          729,  # [9][*9][*9]
+          819,  # [9][*9][9]
+          891,  # [9][9][*9]
+          999,  # [9][9][9]
+        ],
       ]
     end
 
@@ -40,6 +66,13 @@ defmodule Fancy.MicrowaveTest do
         act = execute(value, inst)
         assert {inst, act} == {inst, exp}
       end)
+    end
+
+    test "find reachable values with max 3 button presses", fixture do
+      act_reachables = fixture.input
+                       |> Parser.parse_input_string()
+                       |> reachables(3)
+      assert act_reachables == fixture.exp_reachables
     end
   end
 end

@@ -42,4 +42,57 @@ defmodule Fancy.Microwave do
     |> String.to_integer()
   end
   def execute(acc, {:bksp, _, _}), do: div(acc, 10)
+
+  @doc ~S"""
+  Find reachable values for the given set of instructions (buttons)
+  with a limited number of button presses.
+
+  ## Parameters
+
+  - `instructions`: the instructions (possible button presses)
+  - `limit`: maximum number of button presses
+
+  ## Returns
+
+  all values reachable using the max number of button presses
+  """
+  @spec reachables([instruction()], integer()) :: [integer()]
+  def reachables(instructions, limit) do
+    for p <- 1..limit do
+      instructions
+      |> permutations_with_dups(p)
+      |> Enum.map(&(run(&1, 0)))
+    end
+    |> Enum.concat()
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  @doc ~S"""
+  Execute a sequence of microwave instructions (button presses).
+
+  ## Parameters
+
+  - `instructions`: the instructions (button presses)
+  - `acc`: the initial displayed value
+
+  ## Returns
+
+  the new displayed value
+  """
+  @spec run([instruction()], integer()) :: integer()
+  def run([], acc), do: acc
+  def run([inst | rem], acc) do
+    run(rem, execute(acc, inst))
+  end
+
+  defp permutations_with_dups(instructions, n) do
+    1..n
+    |> Enum.reduce([[]], fn _, acc ->
+      for inst <- instructions,
+        acc_el <- acc do
+          [inst | acc_el]
+        end
+    end)
+  end
 end

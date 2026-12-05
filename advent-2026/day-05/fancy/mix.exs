@@ -23,11 +23,12 @@ defmodule Fancy.MixProject do
   defp deps do
     [
       {:dialyxir, "~> 1.4", only: :dev, runtime: false},
-      {:ex_doc, "~> 0.39", only: :dev, runtime: false},
+      {:ex_doc, "~> 0.40.5", runtime: false},
       {:freedom_formatter, "~> 2.1.3", only: :dev},
       #{:math, "~> 0.7.0"},
       #{:propcheck, "~> 1.5", only: [:test]},
       {:train, path: "../../train"},
+      {:permutation, "~> 0.4.0"},
     ]
   end
 
