@@ -67,8 +67,9 @@ defmodule Arbor.Forest do
   In addition to the squares found by `n_squares/1`, this function also
   "include[s] squares at any rotation".
 
-  The current implementation runs in O(n^4) time, but it prunes away
-  quite a few of the grid squares so in practice it's a lot quicker.
+  The current implementation runs in O(n^4) time, but by pruning away
+  non-tree grid squares, and using simple concurrent processing, it's
+  reasonably fast on a multi-core machine.
 
   ## Parameters
 
@@ -86,9 +87,17 @@ defmodule Arbor.Forest do
   end
 
   defp n_rot_squares_for_trees(grid, trees) do
+    trees
+    |> Enum.map(fn pos ->
+      Task.async(fn -> n_rot_squares_for_tree_at(grid, pos) end)
+    end)
+    |> Enum.map(&(Task.await(&1)))
+    |> Enum.sum()
+  end
+
+  defp n_rot_squares_for_tree_at(grid, pos) do
     max_dim = max(grid.size.y, grid.size.x) - 1
-    for pos <- trees,
-      delta <- 1..max_dim,
+    for delta <- 1..max_dim,
       offset <- rot_offsets(grid, pos, delta) do
         has_rot_square_at?(grid, pos, offset)
       end
