@@ -3,6 +3,7 @@ defmodule Airfield do
   Documentation for `Airfield`.
   """
 
+  alias Airfield.Lighting
   import Airfield.Parser
   import Train.CLI
 
@@ -24,7 +25,8 @@ defmodule Airfield do
   """
   def part1(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> Lighting.node_grid()
+    |> Lighting.center_node_id()
     |> IO.inspect(label: "Part 1 answer is")
   end
 
