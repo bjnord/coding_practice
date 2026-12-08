@@ -2,6 +2,7 @@ BIN = ./facility
 FILES = mix.exs test/test_helper.exs \
 	config/config.exs config/dev.exs \
 	lib/facility.ex test/facility_test.exs \
+	lib/facility/password.ex test/facility/password_test.exs \
 	lib/facility/parser.ex test/facility/parser_test.exs
 VERBOSE = 0
 

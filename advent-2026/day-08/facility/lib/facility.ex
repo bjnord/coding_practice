@@ -3,6 +3,7 @@ defmodule Facility do
   Documentation for `Facility`.
   """
 
+  alias Facility.Password
   import Facility.Parser
   import Train.CLI
 
@@ -24,7 +25,7 @@ defmodule Facility do
   """
   def part1(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> Password.generate()
     |> IO.inspect(label: "Part 1 answer is")
   end
 

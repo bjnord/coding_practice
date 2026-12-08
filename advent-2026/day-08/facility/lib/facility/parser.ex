@@ -3,6 +3,8 @@ defmodule Facility.Parser do
   Parsing for `Facility`.
   """
 
+  @type parameters :: {[char()], integer(), integer()}
+
   @doc ~S"""
   Parse an input file.
 
@@ -19,7 +21,7 @@ defmodule Facility.Parser do
   - the password start
   - the password length
   """
-  @spec parse_input_file(String.t()) :: {[integer()], [integer()]}
+  @spec parse_input_file(String.t()) :: parameters()
   def parse_input_file(path) do
     path
     |> File.read!()
@@ -40,7 +42,7 @@ defmodule Facility.Parser do
   - the password start
   - the password length
   """
-  @spec parse_input_string(String.t()) :: {[integer()], [integer()]}
+  @spec parse_input_string(String.t()) :: parameters()
   def parse_input_string(input) do
     input
     |> String.split()
