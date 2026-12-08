@@ -3,6 +3,7 @@ defmodule Volcano do
   Documentation for `Volcano`.
   """
 
+  alias Volcano.Walk
   import Volcano.Parser
   import Train.CLI
 
@@ -24,7 +25,8 @@ defmodule Volcano do
   """
   def part1(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> Walk.find_shovel()
+    |> then(fn {y, x} -> "#{x},#{y}" end)
     |> IO.inspect(label: "Part 1 answer is")
   end
 
