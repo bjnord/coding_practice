@@ -2,6 +2,7 @@ BIN = ./parlor
 FILES = mix.exs test/test_helper.exs \
 	config/config.exs config/dev.exs \
 	lib/parlor.ex test/parlor_test.exs \
+	lib/parlor/pcb.ex test/parlor/pcb_test.exs \
 	lib/parlor/parser.ex test/parlor/parser_test.exs
 VERBOSE = 0
 

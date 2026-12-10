@@ -3,20 +3,8 @@ defmodule Parlor do
   Documentation for `Parlor`.
   """
 
-  @doc """
-  Hello world.
-
-  ## Examples
-
-      iex> Parlor.hello()
-      :world
-
-  """
-  def hello do
-    :world
-  end
-
   import Parlor.Parser
+  alias Parlor.PCB
   import Train.CLI
 
   @doc """
@@ -37,6 +25,7 @@ defmodule Parlor do
   """
   def part1(input_path) do
     parse_input_file(input_path)
+    |> PCB.connect_traces()
     nil  # TODO
     |> IO.inspect(label: "Part 1 answer is")
   end
