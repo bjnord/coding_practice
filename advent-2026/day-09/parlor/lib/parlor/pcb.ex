@@ -24,12 +24,13 @@ defmodule Parlor.PCB do
   end
 
   defp connect_corners(grid) do
+    {h, w} = {grid.size.y, grid.size.x}
     grid =
       grid
       |> Grid.put({0, 0}, ?F)
-      |> Grid.put({0, 5}, ?7)
-      |> Grid.put({5, 0}, ?L)
-      |> Grid.put({5, 5}, ?J)
+      |> Grid.put({0, w-1}, ?7)
+      |> Grid.put({h-1, 0}, ?L)
+      |> Grid.put({h-1, w-1}, ?J)
     grid
   end
 
@@ -154,4 +155,58 @@ defmodule Parlor.PCB do
   defp connect_traces(grid, _pos, [{_d1, _}]) do
     {0, grid}
   end
+
+  @doc ~S"""
+  Return the print time for a PCB.
+
+  ## Parameters
+
+  - `grid`: the `Grid`
+
+  ## Returns
+
+  the print time (microseconds)
+  """
+  @spec print_time(Grid.t()) :: integer()
+  def print_time(grid) do
+    grid
+    |> filled_squares()
+    |> Enum.reduce(0, fn pos, acc ->
+      acc + (trace_print_time(Grid.get(grid, pos)) * position_factor(pos))
+    end)
+  end
+
+  @doc ~S"""
+  Return the position factor for a square.
+
+  "The position factor starts at 1; it goes up by 1 for each tile between
+  this tile and the top edge of the board, and it goes up by 1000 for
+  each tile between this tile and the left edge of the board."
+
+  ## Parameters
+
+  - `{y, x}`: the square's position
+
+  ## Returns
+
+  the position factor
+
+  ## Examples
+      iex> position_factor({0, 0})
+      1
+      iex> position_factor({25, 2})
+      2026
+  """
+  @spec position_factor({integer(), integer()}) :: integer()
+  def position_factor({y, x}) do
+    1 + y + (x * 1000)
+  end
+
+  defp trace_print_time(?#), do: 0
+  defp trace_print_time(?|), do: 2
+  defp trace_print_time(?-), do: 3
+  defp trace_print_time(?F), do: 5
+  defp trace_print_time(?7), do: 7
+  defp trace_print_time(?L), do: 11
+  defp trace_print_time(?J), do: 13
 end

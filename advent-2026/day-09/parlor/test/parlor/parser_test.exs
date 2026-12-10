@@ -8,8 +8,8 @@ defmodule Parlor.ParserTest do
   describe "puzzle example" do
     setup do
       [
-        # (I cheated a bit by pre-filling the "J" to make sure we
-        # get the correct dimensions when storing sparse squares)
+        # (I cheated a bit by pre-filling the LR corner to make sure
+        # we get the correct dimensions when storing sparse squares)
         input: """
         ...#..
         ......

@@ -26,7 +26,7 @@ defmodule Parlor do
   def part1(input_path) do
     parse_input_file(input_path)
     |> PCB.connect_traces()
-    nil  # TODO
+    |> PCB.print_time()
     |> IO.inspect(label: "Part 1 answer is")
   end
 
