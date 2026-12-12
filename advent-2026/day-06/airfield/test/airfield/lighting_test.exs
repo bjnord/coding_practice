@@ -24,6 +24,13 @@ defmodule Airfield.LightingTest do
           [4, 1, 3],
         ],
         exp_center_3x3: 6,
+        coordinates_3x3: [
+          {20, 11},  # light ID 1
+          {22, 10},  # light ID 2
+          {20, 12},  # light ID 3
+        ],
+        exp_translation_3x3: {true, false, {20, 10}},
+        exp_position_3x3: {22, 12},
         input_5x5: %{
           1  => MapSet.new([2, 6]),
           2  => MapSet.new([1, 3, 7]),
@@ -77,6 +84,21 @@ defmodule Airfield.LightingTest do
       assert act_center_3x3 == fixture.exp_center_3x3
     end
 
+    test "find translation of node grid (3x3 example)", fixture do
+      act_translation_3x3 = fixture.input_3x3
+                            |> node_grid()
+                            |> find_translation(fixture.coordinates_3x3)
+      assert act_translation_3x3 == fixture.exp_translation_3x3
+    end
+
+    test "find location of light ID 7 (3x3 example)", fixture do
+      lit = node_grid(fixture.input_3x3)
+      act_position_3x3 = lit
+                         |> find_translation(fixture.coordinates_3x3)
+                         |> then(&(translated_position_of(lit, 7, &1)))
+      assert act_position_3x3 == fixture.exp_position_3x3
+    end
+
     # NOTE this test might be fragile; algorithm can start from any corner
     test "construct node grid from node graph (5x5 example)", fixture do
       act_grid_5x5 = fixture.input_5x5
@@ -85,7 +107,7 @@ defmodule Airfield.LightingTest do
       assert act_grid_5x5 == fixture.exp_grid_5x5
     end
 
-    test "find center node ID of node grid (5x3 example)", fixture do
+    test "find center node ID of node grid (5x5 example)", fixture do
       act_center_5x5 = fixture.input_5x5
                        |> node_grid()
                        |> center_node_id()

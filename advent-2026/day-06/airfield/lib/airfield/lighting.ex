@@ -3,16 +3,19 @@ defmodule Airfield.Lighting do
   Documentation for `Lighting`.
   """
 
-  defstruct graph: %{}, pos_of: %{}, id_of: %{}
+  defstruct graph: %{}, size: {0, 0}, pos_of: %{}, id_of: %{}
 
   @type position :: {integer(), integer()}
   @type pos_tt :: %{Airfield.Parser.node_id() => position()}
   @type id_tt :: %{position() => Airfield.Parser.node_id()}
   @type t :: %__MODULE__{
     graph: Airfield.Parser.graph(),
+    size: position(),
     pos_of: pos_tt(),
     id_of: id_tt(),
   }
+
+  @type translation :: {boolean(), boolean(), position()}
 
   @doc ~S"""
   Construct a lighting grid from a lighting connection graph.
@@ -33,6 +36,7 @@ defmodule Airfield.Lighting do
     |> find_origin_neighbors()
     |> set_two_edges()
     |> set_all_rows()
+    |> set_dimensions()
   end
 
   # finds the node ID of any corner node
@@ -152,6 +156,10 @@ defmodule Airfield.Lighting do
     end)
   end
 
+  defp set_dimensions(lit) do
+    %{lit | size: dimensions(lit)}
+  end
+
   @doc ~S"""
   Return a lighting grid as a 2D matrix of node IDs.
 
@@ -165,10 +173,10 @@ defmodule Airfield.Lighting do
   """
   @spec grid_to_matrix(t()) :: [[Airfield.Parser.node_id()]]
   def grid_to_matrix(lit) do
-    {y, x} = dimensions(lit)
-    0..(y-1)
+    {h, w} = lit.size
+    0..(h-1)
     |> Enum.reduce([], fn i, row_acc ->
-      row = for j <- 0..(x-1), do: lit.id_of[{i, j}]
+      row = for j <- 0..(w-1), do: lit.id_of[{i, j}]
       [row | row_acc]
     end)
     |> Enum.reverse()
@@ -194,7 +202,131 @@ defmodule Airfield.Lighting do
   """
   @spec center_node_id(t()) :: Airfield.Parser.node_id()
   def center_node_id(lit) do
-    {y, x} = dimensions(lit)
-    lit.id_of[{div(y, 2), div(x, 2)}]
+    {h, w} = lit.size
+    lit.id_of[{div(h, 2), div(w, 2)}]
   end
+
+  @doc ~S"""
+  Calculate a translation specification.
+
+  ## Parameters
+
+  - `lit`: the `Lighting` grid struct
+  - `positions`: the required `{y, x}` positions of the first three light IDs (1, 2, 3)
+
+  ## Returns
+
+  a tuple containing the translation specification, with these elements:
+  - `flip_y` (boolean)
+  - `flip_x` (boolean)
+  - `{dy, dx}` (offset integers)
+  """
+  @spec find_translation(t(), [position()]) :: translation()
+  def find_translation(lit, positions) do
+    pos_pairs = form_position_pairs(lit, positions)
+    pos_pairs
+    |> find_translation_from_pairs(lit)
+    |> add_delta(lit, pos_pairs)
+  end
+
+  defp add_delta({flip_y, flip_x}, lit, pos_pairs) do
+    adjusted_pos_pairs = adjust_pairs(pos_pairs, lit, {flip_y, flip_x})
+    delta = delta_of_first(adjusted_pos_pairs)
+    {flip_y, flip_x, delta}
+  end
+
+  # this makes a list of tuples which are:
+  #   `{parsed_position, required_position}`
+  # the correct translation spec has to work on all of them
+  defp form_position_pairs(lit, positions) do
+    [3, 2, 1]
+    |> Enum.reduce([], fn id, acc ->
+      [lit.pos_of[id] | acc]
+    end)
+    |> Enum.zip(positions)
+  end
+
+  defp find_translation_from_pairs(pos_pairs, lit) do
+    all_translations()
+    |> Enum.find(fn trans -> translation_works?(pos_pairs, lit, trans) end)
+  end
+
+  defp all_translations() do
+    # `{flip_y, flip_x}`
+    [
+      {false, false},
+      {true, false},
+      {false, true},
+      {true, true},
+    ]
+  end
+
+  defp translation_works?(pos_pairs, lit, trans) do
+    adjusted_pos_pairs = adjust_pairs(pos_pairs, lit, trans)
+    delta = delta_of_first(adjusted_pos_pairs)
+    adjusted_pos_pairs
+    |> Enum.all?(&(translation_works_for_pair?(&1, delta)))
+  end
+
+  defp adjust_pairs(pos_pairs, lit, {flip_y, flip_x}) do
+    pos_pairs
+    |> flip_y(lit, flip_y)
+    |> flip_x(lit, flip_x)
+  end
+
+  defp flip_y(pos_pairs, _lit, false), do: pos_pairs
+  defp flip_y(pos_pairs, lit, true) do
+    pos_pairs
+    |> Enum.map(fn {par_pos, req_pos} ->
+      {flip_y_pos(par_pos, lit.size, true), req_pos}
+    end)
+  end
+
+  defp flip_y_pos({y, x}, {_h, _w}, false), do: {y, x}
+  defp flip_y_pos({y, x}, {h, _w}, true), do: {h - y - 1, x}
+
+  defp flip_x(pos_pairs, _lit, false), do: pos_pairs
+  defp flip_x(pos_pairs, lit, true) do
+    pos_pairs
+    |> Enum.map(fn {par_pos, req_pos} ->
+      {flip_x_pos(par_pos, lit.size, true), req_pos}
+    end)
+  end
+
+  defp flip_x_pos({y, x}, {_h, _w}, false), do: {y, x}
+  defp flip_x_pos({y, x}, {_h, w}, true), do: {y, w - x - 1}
+
+  defp delta_of_first([{{par_y, par_x}, {req_y, req_x}} | _rest]) do
+    {req_y - par_y, req_x - par_x}
+  end
+
+  defp translation_works_for_pair?({{par_y, par_x}, {req_y, req_x}}, {dy, dx}) do
+    ((par_y + dy) == req_y) && ((par_x + dx) == req_x)
+  end
+
+  @doc ~S"""
+  Calculate the position of a light for the provided translation specification.
+
+  ## Parameters
+
+  - `lit`: the `Lighting` grid struct
+  - `id`: the light ID
+  - `trans`: a tuple containing the translation specification, with these elements:
+    - `flip_y` (boolean)
+    - `flip_x` (boolean)
+    - `{dy, dx}` (integers)
+
+  ## Returns
+
+  the `{y, x}` position of the requested light ID
+  """
+  @spec translated_position_of(t(), integer(), translation()) :: position()
+  def translated_position_of(lit, id, {flip_y, flip_x, delta}) do
+    lit.pos_of[id]
+    |> flip_y_pos(lit.size, flip_y)
+    |> flip_x_pos(lit.size, flip_x)
+    |> translate_pos(delta)
+  end
+
+  defp translate_pos({y, x}, {dy, dx}), do: {y + dy, x + dx}
 end

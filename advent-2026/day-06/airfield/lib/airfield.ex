@@ -34,8 +34,21 @@ defmodule Airfield do
   Process input file and display part 2 solution.
   """
   def part2(input_path) do
-    parse_input_file(input_path)
-    nil  # TODO
+    lit =
+      parse_input_file(input_path)
+      |> Lighting.node_grid()
+    lit
+    |> Lighting.find_translation(part2_coordinates())
+    |> then(&(Lighting.translated_position_of(lit, 2026, &1)))
+    |> then(fn {y, x} -> "#{x},#{y}" end)
     |> IO.inspect(label: "Part 2 answer is")
+  end
+
+  defp part2_coordinates() do
+    [
+      {30, 47},  # light ID 1
+      {59, 29},  # light ID 2
+      {35, 56},  # light ID 3
+    ]
   end
 end
