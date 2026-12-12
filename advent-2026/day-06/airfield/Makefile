@@ -2,6 +2,7 @@ BIN = ./airfield
 FILES = mix.exs test/test_helper.exs \
 	config/config.exs config/dev.exs \
 	lib/airfield.ex test/airfield_test.exs \
+	lib/airfield/lighting.ex test/airfield/lighting_test.exs \
 	lib/airfield/parser.ex test/airfield/parser_test.exs
 VERBOSE = 0
 

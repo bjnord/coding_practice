@@ -2,6 +2,7 @@ BIN = ./volcano
 FILES = mix.exs test/test_helper.exs \
 	config/config.exs config/dev.exs \
 	lib/volcano.ex test/volcano_test.exs \
+	lib/volcano/walk.ex test/volcano/walk_test.exs \
 	lib/volcano/parser.ex test/volcano/parser_test.exs
 VERBOSE = 0
 
