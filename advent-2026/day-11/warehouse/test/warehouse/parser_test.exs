@@ -21,7 +21,7 @@ defmodule Warehouse.ParserTest do
         acc = 4769 - acc if acc < 2385
         acc = acc + -359
         """,
-        exp_insructions: [
+        exp_instructions: [
           {:acc, :+, 48, :<, 460},
           {1538, :-, :acc, nil, nil},
           {2109, :-, :acc, :>, 1055},
@@ -39,9 +39,9 @@ defmodule Warehouse.ParserTest do
     end
 
     test "parser gets expected instructions", fixture do
-      act_insructions = fixture.input
-                        |> parse_input_string()
-      assert act_insructions == fixture.exp_insructions
+      act_instructions = fixture.input
+                         |> parse_input_string()
+      assert act_instructions == fixture.exp_instructions
     end
   end
 end

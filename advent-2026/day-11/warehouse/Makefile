@@ -2,6 +2,7 @@ BIN = ./warehouse
 FILES = mix.exs test/test_helper.exs \
 	config/config.exs config/dev.exs \
 	lib/warehouse.ex test/warehouse_test.exs \
+	lib/warehouse/computer.ex test/warehouse/computer_test.exs \
 	lib/warehouse/parser.ex test/warehouse/parser_test.exs
 VERBOSE = 0
 

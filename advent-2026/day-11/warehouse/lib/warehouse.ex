@@ -3,6 +3,7 @@ defmodule Warehouse do
   Documentation for `Warehouse`.
   """
 
+  alias Warehouse.Computer
   import Warehouse.Parser
   import Train.CLI
 
@@ -24,7 +25,7 @@ defmodule Warehouse do
   """
   def part1(input_path) do
     parse_input_file(input_path)
-    nil  # TODO
+    |> Computer.run(2026)
     |> IO.inspect(label: "Part 1 answer is")
   end
 

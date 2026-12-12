@@ -106,7 +106,7 @@ defmodule Warehouse.Parser do
 
   ## Returns
 
-  a tuple with the two warehouse values
+  an instruction
 
   ## Examples
       iex> parse_line("acc = acc + 513")
