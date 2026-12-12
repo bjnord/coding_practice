@@ -104,4 +104,4 @@ item number `2026`:
     478, 481, 486, 489, 490, 495, 496, 497, 498, 503, 504, 507
 ```
 
-*How many location IDs produce item number `2026`?*
+**How many location IDs produce item number `2026`?**
